@@ -72,7 +72,28 @@ def upload_file(token, local_file, remote_name, folder):
     print(f"Загружено на Диск: {remote_name}")
 
 
+# сохранение json
 
+def save_info(token, remote_path):
+    headers = {"Authorization": f"OAuth {token}"}
+    params = {"path": remote_path, "fields": "size,name"}
+    
+    resp = requests.get(
+        "https://cloud-api.yandex.net/v1/disk/resources",
+        headers=headers,
+        params=params
+    )
+    data = resp.json()
+    
+    result = [{
+        "file_name": data.get("name"),
+        "size_bytes": data.get("size")
+    }]
+    
+    with open("uploaded_files.json", "w", encoding="utf-8") as f:
+        json.dump(result, f, ensure_ascii=False, indent=2)
+    
+    print("JSON сохранён: uploaded_files.json")
 
 
 
