@@ -32,7 +32,7 @@ def download_cat(text):
     api_url = f"https://cataas.com/cat/says/{encoded}?json=true"
     
     print("Запрашиваем кота...")
-    resp = requests.get(api_url)
+    resp = requests.get(api_url, timeout=10)
     data = resp.json()
     image_url = data.get("url")
     
@@ -41,7 +41,7 @@ def download_cat(text):
         return None
     
     print(f"Скачиваем: {image_url}")
-    img = requests.get(image_url)
+    img = requests.get(image_url, timeout=20)
     
     filename = f"{text}.jpg"
     with open(filename, "wb") as f:
@@ -96,10 +96,11 @@ def save_info(token, remote_path):
     print("JSON сохранён: uploaded_files.json")
 
 
-
+# Шапка
 
 def main():
     print("Бэкап кошек на Яндекс.Диск")
+
     text = input("Введите текст для картинки: ").strip()
     token = input("Введите токен Яндекс.Диска: ").strip()
     
@@ -107,7 +108,22 @@ def main():
         print("Текст и токен не могут быть пустыми")
         return
 
-    print(f"Текст: '{text}', Группа: '{GROUP_NAME}'")
+
+    if not create_folder(token, GROUP_NAME):
+        return
+
+    local_file = download_cat(text)
+    if not local_file:
+        return
+
+    remote_name = f"{text}.jpg"
+    remote_path = f"/{GROUP_NAME}/{remote_name}"
+    if not upload_file(token, local_file,remote_name, GROUP_NAME):
+        return 
+
+    save_info(token, remote_path)
+
+    print("Done")
 
 if __name__ == "__main__":
     main()
