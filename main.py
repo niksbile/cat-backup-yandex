@@ -51,6 +51,32 @@ def download_cat(text):
     return filename
 
 
+# Upload на диск
+
+def upload_file(token, local_file, remote_name, folder):
+    headers = {"Authorization": f"OAuth {token}"}
+    params = {"path": f"/{folder}/{remote_name}", "overwrite": "true"}
+    
+    # ссылка
+    resp = requests.get(
+        "https://cloud-api.yandex.net/v1/disk/resources/upload",
+        headers=headers,
+        params=params
+    )
+    upload_url = resp.json().get("href")
+    
+    # Загрузка
+    with open(local_file, "rb") as f:
+        requests.put(upload_url, files={"file": f})
+    
+    print(f"Загружено на Диск: {remote_name}")
+
+
+
+
+
+
+
 def main():
     print("Бэкап кошек на Яндекс.Диск")
     text = input("Введите текст для картинки: ").strip()
