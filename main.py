@@ -25,6 +25,31 @@ def create_folder(token, folder_name):
         return False
 
 
+# Get картинки
+
+def download_cat(text):
+    encoded = requests.utils.quote(text)
+    api_url = f"https://cataas.com/cat/says/{encoded}?json=true"
+    
+    print("Запрашиваем кота...")
+    resp = requests.get(api_url)
+    data = resp.json()
+    image_url = data.get("url")
+    
+    if not image_url:
+        print("Не удалось получить URL картинки.")
+        return None
+    
+    print(f"Скачиваем: {image_url}")
+    img = requests.get(image_url)
+    
+    filename = f"{text}.jpg"
+    with open(filename, "wb") as f:
+        f.write(img.content)
+    
+    print(f"Сохранено локально: {filename}")
+    return filename
+
 
 def main():
     print("Бэкап кошек на Яндекс.Диск")
