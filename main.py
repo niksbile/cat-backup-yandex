@@ -48,25 +48,24 @@ def get_cat_url(text):
 
 # Upload на диск
 
-def upload_file(token, local_file, remote_name, folder):
+def upload_file(token, image_url, remote_name, folder):
     headers = {"Authorization": f"OAuth {token}"}
     params = {"path": f"/{folder}/{remote_name}", "url": image_url, "overwrite": "true"}
     
     # ссылка
-    resp = requests.get(
+    resp = requests.post(
         "https://cloud-api.yandex.net/v1/disk/resources/upload",
         headers=headers,
         params=params
     )
 
-    if resp.status_code in (202, 201):
+    if resp.status_code in (201, 202):
         print(f"Загрузка запущена: {remote_name}")
-        return True          # ИСПРАВЛЕНО: явный return True
+        return True
     else:
         print(f"Ошибка загрузки по URL: {resp.status_code}")
         print(resp.text)
         return False
-    
 
 
 # сохранение json
@@ -123,7 +122,7 @@ def main():
 
     remote_name = f"{text}.jpg"
     remote_path = f"/{GROUP_NAME}/{remote_name}"
-    if not upload_url(token, image_url, remote_name, GROUP_NAME):
+    if not upload_file(token, image_url, remote_name, GROUP_NAME):
         pbar.close()
         return 
     pbar.update(1)
