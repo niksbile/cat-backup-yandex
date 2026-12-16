@@ -103,20 +103,28 @@ def main():
         print("Текст и токен не могут быть пустыми")
         return
 
+# tqdm
+    steps = ["Создание папки", "Получение URL кота", "Загрузка на Диск", "Сохранение JSON"]
+    pbar = tqdm(total = len(steps), desc = "Выполнение")
+
 
     if not create_folder(token, GROUP_NAME):
+        pbar.close()
         return
+    pbar.update(1)
 
-    local_file = download_cat(text)
-    if not local_file:
+    image_url = get_cat_url(text)
+    if not image_url:
+        pbar.close()
         return
+    pbar.update(1)
 
     remote_name = f"{text}.jpg"
     remote_path = f"/{GROUP_NAME}/{remote_name}"
-    if not upload_file(token, local_file,remote_name, GROUP_NAME):
+    if not upload_url(token, image_url, remote_name, GROUP_NAME):
+        pbar.close()
         return 
-
-    save_info(token, remote_path)  
+    pbar.update(1)
 
     print("Done")
 
