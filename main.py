@@ -2,7 +2,7 @@ import requests
 import json
 import os
 
-GROUP_NAME = "AIE-студенты"
+GROUP_NAME = "AIEPYAPI-164"
 
 
 # Создание папки
@@ -27,11 +27,11 @@ def create_folder(token, folder_name):
 
 # Get картинки
 
-def download_cat(text):
+def get_cat_url(text):
     encoded = requests.utils.quote(text)
     api_url = f"https://cataas.com/cat/says/{encoded}?json=true"
     
-    print("Запрашиваем кота...")
+    print("Получаем URL кота")
     resp = requests.get(api_url, timeout=10)
     data = resp.json()
     image_url = data.get("url")
@@ -40,15 +40,8 @@ def download_cat(text):
         print("Не удалось получить URL картинки.")
         return None
     
-    print(f"Скачиваем: {image_url}")
-    img = requests.get(image_url, timeout=20)
-    
-    filename = f"{text}.jpg"
-    with open(filename, "wb") as f:
-        f.write(img.content)
-    
-    print(f"Сохранено локально: {filename}")
-    return filename
+    print(f"URL получен: {image_url}")
+    return image_url
 
 
 # Upload на диск
@@ -121,7 +114,7 @@ def main():
     if not upload_file(token, local_file,remote_name, GROUP_NAME):
         return 
 
-    save_info(token, remote_path)
+    save_info(token, remote_path)  
 
     print("Done")
 
