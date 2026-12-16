@@ -48,7 +48,7 @@ def get_cat_url(text):
 
 def upload_file(token, local_file, remote_name, folder):
     headers = {"Authorization": f"OAuth {token}"}
-    params = {"path": f"/{folder}/{remote_name}", "overwrite": "true"}
+    params = {"path": f"/{folder}/{remote_name}", "url": image_url, "overwrite": "true"}
     
     # ссылка
     resp = requests.get(
@@ -56,13 +56,15 @@ def upload_file(token, local_file, remote_name, folder):
         headers=headers,
         params=params
     )
-    upload_url = resp.json().get("href")
+
+    if resp.status_code in (202, 201):
+        print(f"Загрузка запущена: {remote_name}")
+        return True          # ИСПРАВЛЕНО: явный return True
+    else:
+        print(f"Ошибка загрузки по URL: {resp.status_code}")
+        print(resp.text)
+        return False
     
-    # Загрузка
-    with open(local_file, "rb") as f:
-        requests.put(upload_url, files={"file": f})
-    
-    print(f"Загружено на Диск: {remote_name}")
 
 
 # сохранение json
