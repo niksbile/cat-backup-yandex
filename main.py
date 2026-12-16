@@ -1,6 +1,8 @@
 import requests
 import json
 import os
+import time
+from tqdm import tqdm
 
 GROUP_NAME = "AIEPYAPI-164"
 
@@ -125,6 +127,12 @@ def main():
         pbar.close()
         return 
     pbar.update(1)
+
+    # время на скачку
+    time.sleep(2)
+    save_info(token, remote_path)
+    pbar.update(1)
+    pbar.close()
 
     print("Done")
 
